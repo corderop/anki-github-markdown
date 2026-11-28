@@ -1,6 +1,17 @@
 #!/bin/bash
 
-ANKI_ADDONS_FOLDER="$HOME/.local/share/Anki2/addons21"
+case "$(uname -s)" in
+    Darwin)
+        ANKI_ADDONS_FOLDER="$HOME/Library/Application Support/Anki2/addons21"
+        ;;
+    Linux)
+        ANKI_ADDONS_FOLDER="${XDG_DATA_HOME:-$HOME/.local/share}/Anki2/addons21"
+        ;;
+    *)
+        printf "Unsupported OS: %s\n" "$(uname -s)"
+        exit 1
+        ;;
+esac
 ADDON_FOLDER_NAME="anki-github-markdown-development"
 
 display_help_message () {
