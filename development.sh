@@ -49,6 +49,23 @@ package_addon () {
     # An .ankiaddon file is a zip of the addon folder's contents. meta.json holds
     # the user's addon config, written by Anki in the development install.
     (cd src && zip -r -q "../$PACKAGE_FILE" . -x "*__pycache__*" "*.pyc" "meta.json")
+    # Anki refuses to install an .ankiaddon from a file without a manifest.json
+    # ("Invalid add-on manifest"). "package" is the folder name Anki installs to.
+    manifest_dir="$(mktemp -d)"
+    human_version=""
+    if [ -n "$VERSION" ]; then
+        human_version=",
+    \"human_version\": \"$VERSION\""
+    fi
+    cat > "$manifest_dir/manifest.json" << EOM
+{
+    "package": "anki-github-markdown",
+    "name": "Anki GitHub Markdown",
+    "mod": $(date +%s)$human_version
+}
+EOM
+    zip -j -q "$PACKAGE_FILE" "$manifest_dir/manifest.json"
+    rm -rf "$manifest_dir"
 }
 
 create_symlink () {
