@@ -7,3 +7,8 @@ __pycache__/
 
 # Virtual environment
 .venv/
+
+# Vendored dependencies (scripts/vendor.py) and packaged addon
+src/markdown/converter/markdown_it_py/lib/
+src/markdown/converter/markdown_it_py/lib.tmp/
+*.ankiaddon
