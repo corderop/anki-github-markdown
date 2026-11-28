@@ -33,22 +33,27 @@ The script has two main behaviors:
 
 ## Environment setup
 
-1. Install python dependencies. We recommend using a virtual environment with Python 3.10. Note that you will only need python dependencies for development purposes. The addon does not use any external dependencies other than the ones provided by Anki.
+1. Install python dependencies. We use [uv](https://docs.astral.sh/uv/) to manage Python and dependencies, so make sure you have it [installed](https://docs.astral.sh/uv/getting-started/installation/). The following command creates a virtual environment in `.venv` with Python 3.10 and installs the dependencies from `uv.lock`. Note that you will only need python dependencies for development purposes. The addon does not use any external dependencies other than the ones provided by Anki.
 
    ```bash
-   pip install -r requirements.txt
+   uv sync
    ```
+
+   To add or update a development dependency, use `uv add --dev <package>`, which updates both `pyproject.toml` and `uv.lock`.
+
+   > [!WARNING]
+   > Developing on Windows is currently not supported. On Windows, `aqt` depends on `winrt`, which has no wheels for Python 3.10, so the dependencies cannot be installed there. Please use Linux or macOS (or WSL on Windows) for development.
 
 2. Install pre-commit. It will create a git hook to run the linter before each commit. So we won't merge any PR with failing linting.
 
    ```bash
-   pre-commit install
+   uv run pre-commit install
    ```
 
 3. Run the tests. For this, we use `pytest`. Please, make sure tests pass before submitting a PR.
 
    ```bash
-   pytest
+   uv run pytest
    ```
 
 ## Commit naming

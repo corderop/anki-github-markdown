@@ -1,8 +1,9 @@
-.python-version
-
 # Cache
 __pycache__/
 .pytest_cache
 
 # Anki files
 *.zip
+
+# Virtual environment
+.venv/
