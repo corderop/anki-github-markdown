@@ -56,8 +56,7 @@ class TestToggler:
 
         assert result == expected
 
-    @mock_markdown_converter(
-        return_value="""
+    @mock_markdown_converter(return_value="""
             <h1>
                 <a id="user-content-test" class="anchor" aria-hidden="true" href="#test">
                     <span aria-hidden="true" class="octicon octicon-link"></span>
@@ -68,8 +67,7 @@ class TestToggler:
             <div class="highlight highlight-source-python">
                 <pre><span class="pl-en">print</span>(<span class="pl-s">"hello"</span>)</pre>
             </div>
-        """
-    )
+        """)
     def test_reggression_test_with_multiples_lines_and_br(
         self, markdown_converter_mock
     ):

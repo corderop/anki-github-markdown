@@ -1,0 +1,20 @@
+[project]
+name = "anki-github-markdown"
+version = "0.1.0"
+description = "Anki addon to create cards using GitHub-flavored Markdown"
+readme = "README.md"
+requires-python = ">=3.10,<3.11"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "anki==2.1.54",
+    "aqt==2.1.54",
+    "pre-commit==4.6.2",
+    "pytest==7.1.3",
+]
+
+[tool.uv]
+package = false
+# aqt depends on `winrt` on Windows, which has no wheels for Python 3.10.
+environments = ["sys_platform != 'win32'"]
