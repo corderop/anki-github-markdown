@@ -1,4 +1,6 @@
-from .converter import MarkdownToHTMLConverter
+from typing import Optional
+
+from .converter import DefaultMarkdownToHTMLConverter, MarkdownToHTMLConverter
 from .extractor.extractor import MarkdownFromHTMLExtractor
 from .ingestor.ingestor import MarkdownIntoHTMLIngestor
 from .tools.html import HTMLParserTools
@@ -6,6 +8,14 @@ from .tools.html.errors import NoFirstTagFound
 
 
 class MarkdownToggler:
+    def __init__(self, converter: Optional[MarkdownToHTMLConverter] = None):
+        """
+        Args:
+            converter (MarkdownToHTMLConverter, optional): Provider used to render
+                markdown into HTML. Defaults to DefaultMarkdownToHTMLConverter.
+        """
+        self.__converter = converter or DefaultMarkdownToHTMLConverter()
+
     def __is_converted_html(self, text: str) -> bool:
         """Check if md_content tag exists to consider the text as HTML.
 
@@ -42,5 +52,5 @@ class MarkdownToggler:
             return MarkdownFromHTMLExtractor().run(text)
         else:
             cleaned_html = HTMLParserTools(text).get_text_from_html()
-            html = MarkdownToHTMLConverter().run(cleaned_html)
+            html = self.__converter.run(cleaned_html)
             return MarkdownIntoHTMLIngestor().run(html, text)
