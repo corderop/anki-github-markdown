@@ -13,6 +13,7 @@ case "$(uname -s)" in
         ;;
 esac
 ADDON_FOLDER_NAME="anki-github-markdown-development"
+PACKAGE_FILE="anki-github-markdown.ankiaddon"
 
 display_help_message () {
     cat << EOM
@@ -23,6 +24,10 @@ NAME
 DESCRIPTION
     -h, --help      Display help message
     -d, --delete    Delete addon development folder from the anki app
+    -v, --vendor    Vendor the addon dependencies pinned in uv.lock into the
+                    addon, without touching the anki app
+    -p, --package   Vendor the dependencies and build $PACKAGE_FILE,
+                    the file to install in Anki or upload to AnkiWeb
 
 EOM
 }
@@ -32,7 +37,22 @@ delete_addon_folder () {
     rm -rf "$ANKI_ADDONS_FOLDER/$ADDON_FOLDER_NAME"
 }
 
+vendor_dependencies () {
+    # Does nothing if the vendored dependencies are already up to date.
+    uv run python scripts/vendor.py || exit 1
+}
+
+package_addon () {
+    vendor_dependencies
+    printf "Building %s...\n" "$PACKAGE_FILE"
+    rm -f "$PACKAGE_FILE"
+    # An .ankiaddon file is a zip of the addon folder's contents. meta.json holds
+    # the user's addon config, written by Anki in the development install.
+    (cd src && zip -r -q "../$PACKAGE_FILE" . -x "*__pycache__*" "*.pyc" "meta.json")
+}
+
 create_symlink () {
+    vendor_dependencies
     delete_addon_folder
     printf "Creating symlink to anki folder...\n"
     ln -s "$PWD/src/" "$ANKI_ADDONS_FOLDER/$ADDON_FOLDER_NAME"
@@ -46,6 +66,14 @@ main () {
             ;;
         -d|--delete)
             delete_addon_folder
+            exit 0
+            ;;
+        -v|--vendor)
+            vendor_dependencies
+            exit 0
+            ;;
+        -p|--package)
+            package_addon
             exit 0
             ;;
         *)

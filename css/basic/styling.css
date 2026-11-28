@@ -856,7 +856,8 @@ img {
   display: none;
 }
 
-.markdown-body del code {
+.markdown-body del code,
+.markdown-body s code {
   text-decoration: inherit;
 }
 
@@ -1826,7 +1827,8 @@ img {
   display: none;
 }
 
-.nightMode .markdown-body del code {
+.nightMode .markdown-body del code,
+.nightMode .markdown-body s code {
   text-decoration: inherit;
 }
 

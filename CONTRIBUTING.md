@@ -17,9 +17,9 @@ We have created a bash file to set up your development environment to make the p
 - Disable/Uninstall any other version of the addon you have installed in Anki.
 - Modify `ANKI_ADDONS_FOLDER` in the script to point to your Anki addons folder if it is not the default one.
 
-The script has two main behaviors:
+The script has four main behaviors:
 
-- **Install the addon in Anki**. It will create a symlink from the src folder to the Anki addons folder. Any change in your code will be reflected automatically in the addon in Anki.
+- **Install the addon in Anki**. It will vendor the dependencies (see [Dependencies](#dependencies)) and create a symlink from the src folder to the Anki addons folder. Any change in your code will be reflected automatically in the addon in Anki.
 
   ```bash
   ./development.sh
@@ -31,9 +31,27 @@ The script has two main behaviors:
   ./development.sh --delete
   ```
 
+- **Vendor the dependencies** without touching Anki.
+
+  ```bash
+  ./development.sh --vendor
+  ```
+
+- **Package the addon**. It vendors the dependencies and builds `anki-github-markdown.ankiaddon`, the file to install in Anki or upload to AnkiWeb.
+
+  ```bash
+  ./development.sh --package
+  ```
+
+### Dependencies
+
+Anki can't install Python packages, so the addon ships its runtime dependencies (the `vendor` group in `pyproject.toml`) inside `src/markdown/converter/markdown_it_py/lib`. [`scripts/vendor.py`](scripts/vendor.py) installs there the exact versions pinned in `uv.lock` and rewrites their imports to be relative, so the addon always runs its own copy and never one installed by Anki or another addon. The folder is ignored by git and created automatically by `uv run pytest` and `./development.sh`. It's rebuilt only when `uv.lock` or the script change.
+
+Runtime dependencies must be pure Python and support Python 3.9, the version bundled with older Anki releases. They aren't installed in the virtual environment, so always import them from `lib` (e.g. `from .lib.markdown_it import MarkdownIt`). To add or update one, use `uv add --group vendor <package>`.
+
 ## Environment setup
 
-1. Install python dependencies. We use [uv](https://docs.astral.sh/uv/) to manage Python and dependencies, so make sure you have it [installed](https://docs.astral.sh/uv/getting-started/installation/). The following command creates a virtual environment in `.venv` with Python 3.10 and installs the dependencies from `uv.lock`. Note that you will only need python dependencies for development purposes. The addon does not use any external dependencies other than the ones provided by Anki.
+1. Install python dependencies. We use [uv](https://docs.astral.sh/uv/) to manage Python and dependencies, so make sure you have it [installed](https://docs.astral.sh/uv/getting-started/installation/). The following command creates a virtual environment in `.venv` with Python 3.10 and installs the dependencies from `uv.lock`. Addon runtime dependencies are handled differently, see [Dependencies](#dependencies).
 
    ```bash
    uv sync

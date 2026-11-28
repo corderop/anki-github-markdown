@@ -4,7 +4,7 @@
 
 <h1 style="margin-top: 0;" align="center">GitHub Markdown</h1>
 
-This addon allows you to create cards using Markdown. It will use the GitHub API, which means you can use GitHub CSS to style your cards. For this, you can use our card styles or create yours.
+This addon allows you to create cards using [GitHub Flavored Markdown](https://github.github.com/gfm/). The conversion happens locally, so it works offline and there are no rate limits. The generated HTML uses the same classes as GitHub, including syntax highlighting for code blocks, which means you can use GitHub CSS to style your cards. For this, you can use our card styles or create yours.
 
 <p align="center">
     <img style="margin: 0; width: 584px; height: 700px; " src="./docs/images/demo.gif"/>
