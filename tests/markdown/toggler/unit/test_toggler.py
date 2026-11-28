@@ -1,14 +1,14 @@
 from unittest.mock import patch
 
 from markdown import MarkdownToggler
-from markdown.converter import MarkdownToHTMLConverter
+from markdown.converter import DefaultMarkdownToHTMLConverter, MarkdownToHTMLConverter
 
 
 def mock_markdown_converter(return_value=None):
     def decorator(func):
         def wrapper(*args, **kwargs):
             with patch.object(
-                MarkdownToHTMLConverter, "run", return_value=return_value
+                DefaultMarkdownToHTMLConverter, "run", return_value=return_value
             ) as mock:
                 return func(*[*args, mock], **kwargs)
 
@@ -77,3 +77,12 @@ class TestToggler:
         MarkdownToggler().run(text)
 
         markdown_converter_mock.assert_called_with(expected)
+
+    def test_uses_injected_converter(self):
+        class UpperCaseConverter(MarkdownToHTMLConverter):
+            def run(self, md_text: str) -> str:
+                return f"<p>{md_text.upper()}</p>"
+
+        result = MarkdownToggler(UpperCaseConverter()).run("test")
+
+        assert result == '<p md_content="dGVzdA==">TEST</p>'

@@ -1,9 +1,10 @@
 import requests
 
+from ..base import MarkdownToHTMLConverter
 from .errors import GithubException
 
 
-class GithubMarkdownToHTMLConverter:
+class GithubMarkdownToHTMLConverter(MarkdownToHTMLConverter):
     def run(self, md_text: str) -> str:
         response = requests.post(
             "https://api.github.com/markdown", json={"text": md_text}
