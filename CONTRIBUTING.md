@@ -7,6 +7,7 @@ We are fully open to having new contributors. If you have found a bug, please co
 1. [Development setup](#development-setup)
 2. [Environment setup](#environment-setup)
 3. [Commit naming](#commit-naming)
+4. [Releasing](#releasing)
 
 ---
 
@@ -77,3 +78,15 @@ Runtime dependencies must be pure Python and support Python 3.9, the version bun
 ## Commit naming
 
 For the commit messages, we follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification.
+
+## Releasing
+
+Releases are made by the [Release workflow](.github/workflows/release.yml), which is run manually from the _Actions_ tab on `main`. It:
+
+1. Runs the tests.
+2. Computes the next version from the commits since the last tag, with [git-cliff](https://git-cliff.org) (configured in [`cliff.toml`](cliff.toml)): a breaking change bumps the major version, a `feat` the minor one, anything else the patch one.
+3. Writes the release notes from those commits. Commits that don't follow Conventional Commits are left out.
+4. Packages the addon (`./development.sh --package`).
+5. Creates the `vX.Y.Z` tag and a GitHub release with the notes and the `.ankiaddon` file attached.
+
+Enable `dry_run` to see the version and release notes (in the run summary) and download the package (as a workflow artifact) without tagging or releasing anything.
