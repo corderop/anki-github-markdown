@@ -1,0 +1,104 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: build everything and show the release notes, but don't create the tag or the release."
+        type: boolean
+        default: false
+
+# Never run two releases at the same time.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  GIT_CLIFF_VERSION: "2.10.1"
+
+jobs:
+  release:
+    name: 🚀 Release
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v4
+        with:
+          # git-cliff needs the full history and the tags.
+          fetch-depth: 0
+
+      - name: 🐍 Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: 📦 Install dependencies
+        run: uv sync --locked
+
+      - name: 🚦 Run tests
+        run: uv run pytest
+
+      - name: 🔢 Compute next version
+        id: version
+        # Breaking change -> major, feat -> minor, anything else -> patch.
+        run: |
+          last_tag="$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' 2>/dev/null || true)"
+          next_version="$(uvx "git-cliff@$GIT_CLIFF_VERSION" --bumped-version)"
+          echo "Last version: ${last_tag:-none}"
+          echo "Next version: $next_version"
+
+          if [ "$next_version" = "$last_tag" ]; then
+            echo "::error::No conventional commits since $last_tag, nothing to release."
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/$next_version" >/dev/null; then
+            echo "::error::Tag $next_version already exists."
+            exit 1
+          fi
+          echo "version=$next_version" >> "$GITHUB_OUTPUT"
+
+      - name: 📝 Generate changelog
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          uvx "git-cliff@$GIT_CLIFF_VERSION" --unreleased --tag "$VERSION" --strip all \
+            --output RELEASE_NOTES.md
+          cat RELEASE_NOTES.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 🗜️ Package addon
+        id: package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          ./development.sh --package
+          asset="anki-github-markdown-$VERSION.ankiaddon"
+          mv anki-github-markdown.ankiaddon "$asset"
+          unzip -l "$asset"
+          echo "asset=$asset" >> "$GITHUB_OUTPUT"
+
+      - name: 📤 Upload package as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.package.outputs.asset }}
+          path: ${{ steps.package.outputs.asset }}
+          if-no-files-found: error
+
+      - name: 🏷️ Create tag and GitHub release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          ASSET: ${{ steps.package.outputs.asset }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$VERSION" -m "Release $VERSION" "$GITHUB_SHA"
+          git push origin "refs/tags/$VERSION"
+
+          gh release create "$VERSION" "$ASSET" \
+            --verify-tag \
+            --title "$VERSION" \
+            --notes-file RELEASE_NOTES.md
